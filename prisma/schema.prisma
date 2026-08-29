@@ -1,0 +1,192 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id              String           @id @default(cuid())
+  name            String
+  slug            String           @unique
+  createdAt       DateTime         @default(now())
+  users           User[]
+  traces          Trace[]
+  incidents       Incident[]
+  replays         Replay[]
+  regressionTests RegressionTest[]
+  releases        Release[]
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String?      @unique
+  phoneNumber String?      @unique
+  name        String?
+  image       String?
+  role        Role         @default(ENGINEER)
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id])
+  createdAt   DateTime     @default(now())
+  lastLoginAt DateTime?
+
+  refreshTokens RefreshToken[]
+
+  @@index([phoneNumber])
+}
+
+enum Role {
+  ADMIN
+  ENGINEER
+}
+
+model Trace {
+  id           String      @id @default(cuid())
+  orgId        String
+  org          Organization @relation(fields: [orgId], references: [id])
+  agentName    String
+  status       TraceStatus @default(OK)
+  durationMs   Int
+  costUsd      Float
+  inputTokens  Int
+  outputTokens Int
+  spans        Json
+  createdAt    DateTime    @default(now())
+  incidents    Incident[]
+}
+
+enum TraceStatus {
+  OK
+  INCIDENT
+  WARNING
+}
+
+model Incident {
+  id              String           @id @default(cuid())
+  orgId           String
+  org             Organization     @relation(fields: [orgId], references: [id])
+  traceId         String
+  trace           Trace            @relation(fields: [traceId], references: [id])
+  title           String
+  severity        Severity
+  status          IncidentStatus   @default(OPEN)
+  rootCause       String
+  createdAt       DateTime         @default(now())
+  replays         Replay[]
+  regressionTests RegressionTest[]
+}
+
+enum Severity {
+  SEV1
+  SEV2
+  SEV3
+}
+
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+}
+
+model Replay {
+  id            String       @id @default(cuid())
+  orgId         String
+  org           Organization @relation(fields: [orgId], references: [id])
+  sourceTraceId String
+  incidentId    String?
+  incident      Incident?    @relation(fields: [incidentId], references: [id])
+  status        ReplayStatus @default(PENDING)
+  diffSummary   String?
+  durationMs    Int?
+  createdAt     DateTime     @default(now())
+}
+
+enum ReplayStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+model RegressionTest {
+  id         String     @id @default(cuid())
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id])
+  incidentId String
+  incident   Incident   @relation(fields: [incidentId], references: [id])
+  title      String
+  status     TestStatus @default(PASSING)
+  lastRunAt  DateTime   @default(now())
+}
+
+enum TestStatus {
+  PASSING
+  FAILING
+  RUNNING
+}
+
+model Release {
+  id           String        @id @default(cuid())
+  orgId        String
+  org          Organization  @relation(fields: [orgId], references: [id])
+  title        String
+  status       ReleaseStatus @default(PENDING)
+  qualityScore Float
+  safetyScore  Float
+  latencyMs    Int
+  createdAt    DateTime      @default(now())
+}
+
+enum ReleaseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// OTP Authentication Models
+
+model OtpRequest {
+  id          String   @id @default(cuid())
+  phoneNumber String   @map("phone_number") @db.VarChar(20)
+  otpHash     String   @map("otp_hash") @db.VarChar(255)
+  expiresAt   DateTime @map("expires_at")
+  attempts    Int      @default(0)
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("otp_requests")
+  @@index([phoneNumber])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  tokenHash String   @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime @map("expires_at")
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+  @@index([tokenHash])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OtpRequestLog {
+  id          String   @id @default(cuid())
+  phoneNumber String   @map("phone_number") @db.VarChar(20)
+  ipAddress   String?  @map("ip_address") @db.VarChar(45)
+  eventType   String   @map("event_type")
+  userAgent   String?  @map("user_agent") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("otp_request_logs")
+  @@index([phoneNumber])
+  @@index([createdAt])
+  @@index([eventType])
+}

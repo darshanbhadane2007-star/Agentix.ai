@@ -1,3 +1,56 @@
-﻿node_modules
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+
+# Testing
+coverage/
+
+# Environment variables (NEVER commit .env files!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Prisma
+prisma/migrations/
+
+# Misc
 *.exe
 .antigravity-ide/
+.neon
+
+# Neon
+.neon
+
+# n8n workflows (if local)
+n8n-workflows/*.json
+
+# Claude / AI settings
+.claude/
