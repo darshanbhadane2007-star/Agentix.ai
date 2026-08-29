@@ -54,3 +54,4 @@ n8n-workflows/*.json
 
 # Claude / AI settings
 .claude/
+.vercel

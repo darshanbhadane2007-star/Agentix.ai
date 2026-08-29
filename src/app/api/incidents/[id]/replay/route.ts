@@ -5,13 +5,13 @@ import { secureId } from "@/lib/auth";
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const guard = await requireSession(request as unknown as Request);
   if (!guard.ok) return guard.response;
 
   try {
-    const incidentId = params.id;
+    const incidentId = (await params).id;
     // Org-scoped lookup
     const incident = memoryStore.incidents.find(
       (inc) => inc.id === incidentId && inc.orgId === guard.orgId
@@ -49,3 +49,5 @@ export async function POST(
     return NextResponse.json({ error: "Failed to create replay" }, { status: 500 });
   }
 }
+
+

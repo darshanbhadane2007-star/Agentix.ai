@@ -4,13 +4,13 @@ import { requireSession } from "@/lib/auth";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const guard = await requireSession(request as unknown as Request);
   if (!guard.ok) return guard.response;
 
   try {
-    const traceId = params.id;
+    const traceId = (await params).id;
     // Org-scoped: a user from Org A cannot read Org B's trace.
     const trace = memoryStore.traces.find(
       (t) => t.id === traceId && t.orgId === guard.orgId
@@ -33,3 +33,5 @@ export async function GET(
     return NextResponse.json({ error: "Failed to fetch trace" }, { status: 500 });
   }
 }
+
+

@@ -1,0 +1,70 @@
+mutation SeedDatabase @transaction {
+  agent_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440001",
+      name: "AuthenticationAgent",
+      version: "1.0.0",
+      environment: "production",
+      description: "Handles user login and session verification"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440002",
+      name: "DataProcessorAgent",
+      version: "2.1.0",
+      environment: "staging",
+      description: "Cleans and formats incoming analytics data"
+    }
+  ])
+  trace_insertMany(data: [
+    {
+      id: "6ba7b810-9dad-11d1-80b4-00c04fd430c1",
+      agent: { id: "550e8400-e29b-41d4-a716-446655440001" },
+      timestamp: "2023-10-01T10:00:00Z",
+      status: "SUCCESS",
+      rawInput: "{\"user\": \"alice\"}",
+      rawOutput: "{\"token\": \"abc\"}",
+      latencyMs: 150
+    },
+    {
+      id: "6ba7b810-9dad-11d1-80b4-00c04fd430c2",
+      agent: { id: "550e8400-e29b-41d4-a716-446655440002" },
+      timestamp: "2023-10-01T10:05:00Z",
+      status: "FAILURE",
+      rawInput: "{\"data\": \"corrupt\"}",
+      rawOutput: "{\"error\": \"invalid format\"}",
+      latencyMs: 45
+    }
+  ])
+  event_insertMany(data: [
+    {
+      type: "REQUEST_RECEIVED",
+      timestamp: "2023-10-01T10:00:00Z",
+      payload: "Start login flow",
+      trace: { id: "6ba7b810-9dad-11d1-80b4-00c04fd430c1" }
+    },
+    {
+      type: "PROCESSING_ERROR",
+      timestamp: "2023-10-01T10:05:05Z",
+      payload: "Parsing failure",
+      trace: { id: "6ba7b810-9dad-11d1-80b4-00c04fd430c2" }
+    }
+  ])
+  failureDiagnosis_insertMany(data: [
+    {
+      rootCauseSummary: "Malformed JSON payload",
+      confidenceScore: 0.95,
+      remediationNotes: "Validation logic added",
+      suggestedFix: "Implement strict schema validation",
+      trace: { id: "6ba7b810-9dad-11d1-80b4-00c04fd430c2" }
+    }
+  ])
+  regressionTest_insertMany(data: [
+    {
+      name: "Login Smoke Test",
+      expectedOutput: "SUCCESS",
+      assertionLogic: "status == 'SUCCESS'",
+      agent: { id: "550e8400-e29b-41d4-a716-446655440001" },
+      sourceTrace: { id: "6ba7b810-9dad-11d1-80b4-00c04fd430c1" }
+    }
+  ])
+}

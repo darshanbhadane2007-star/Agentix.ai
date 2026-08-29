@@ -1,0 +1,41 @@
+type Agent @table {
+  name: String!
+  version: String!
+  environment: String!
+  description: String
+  configJson: String
+}
+
+type Trace @table {
+  timestamp: Timestamp!
+  status: String!
+  rawInput: String!
+  rawOutput: String!
+  latencyMs: Int
+  modelUsed: String
+  agent: Agent!
+}
+
+type Event @table {
+  type: String!
+  timestamp: Timestamp!
+  payload: String!
+  trace: Trace!
+}
+
+type FailureDiagnosis @table {
+  rootCauseSummary: String!
+  confidenceScore: Float!
+  remediationNotes: String
+  suggestedFix: String
+  trace: Trace!
+}
+
+type RegressionTest @table {
+  name: String!
+  expectedOutput: String!
+  assertionLogic: String
+  lastRunStatus: String
+  agent: Agent!
+  sourceTrace: Trace!
+}

@@ -4,14 +4,14 @@ import { requireAdmin, secureId } from "@/lib/auth";
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   // requireAdmin enforces both session + ADMIN role
   const guard = await requireAdmin(request as unknown as Request);
   if (!guard.ok) return guard.response;
 
   try {
-    const releaseId = params.id;
+    const releaseId = (await params).id;
     const release = memoryStore.releases.find(
       (r) => r.id === releaseId && r.orgId === guard.orgId
     );
@@ -39,3 +39,5 @@ export async function POST(
     return NextResponse.json({ error: "Failed to approve release" }, { status: 500 });
   }
 }
+
+

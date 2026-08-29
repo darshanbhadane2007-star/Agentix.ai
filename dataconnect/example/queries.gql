@@ -1,0 +1,95 @@
+mutation CreateAgent($name: String!, $version: String!, $env: String!) @auth(level: USER) {
+  agent_insert(data: {name: $name, version: $version, environment: $env})
+}
+
+mutation UpdateAgent($id: UUID!, $description: String) @auth(level: USER) {
+  agent_update(id: $id, data: {description: $description})
+}
+
+mutation DeleteAgent($id: UUID!) @auth(level: USER) {
+  agent_delete(id: $id)
+}
+
+query GetAgent($id: UUID!) @auth(level: USER) {
+  agent(id: $id) { name version environment description }
+}
+
+query ListAgents @auth(level: USER) {
+  agents(limit: 50) { name version environment }
+}
+
+mutation CreateTrace($timestamp: Timestamp!, $status: String!, $input: String!, $output: String!, $agentId: UUID!) @auth(level: USER) {
+  trace_insert(data: {timestamp: $timestamp, status: $status, rawInput: $input, rawOutput: $output, agentId: $agentId})
+}
+
+mutation UpdateTrace($id: UUID!, $latency: Int) @auth(level: USER) {
+  trace_update(id: $id, data: {latencyMs: $latency})
+}
+
+mutation DeleteTrace($id: UUID!) @auth(level: USER) {
+  trace_delete(id: $id)
+}
+
+query GetTrace($id: UUID!) @auth(level: USER) {
+  trace(id: $id) { status latencyMs modelUsed }
+}
+
+query ListTraces @auth(level: USER) {
+  traces(limit: 50) { timestamp status modelUsed }
+}
+
+mutation CreateEvent($type: String!, $time: Timestamp!, $payload: String!, $traceId: UUID!) @auth(level: USER) {
+  event_insert(data: {type: $type, timestamp: $time, payload: $payload, traceId: $traceId})
+}
+
+mutation DeleteEvent($id: UUID!) @auth(level: USER) {
+  event_delete(id: $id)
+}
+
+query GetEvent($id: UUID!) @auth(level: USER) {
+  event(id: $id) { type timestamp payload }
+}
+
+query ListEvents @auth(level: USER) {
+  events(limit: 50) { type timestamp }
+}
+
+mutation CreateFailureDiagnosis($root: String!, $score: Float!, $traceId: UUID!) @auth(level: USER) {
+  failureDiagnosis_insert(data: {rootCauseSummary: $root, confidenceScore: $score, traceId: $traceId})
+}
+
+mutation UpdateDiagnosis($id: UUID!, $fix: String) @auth(level: USER) {
+  failureDiagnosis_update(id: $id, data: {suggestedFix: $fix})
+}
+
+mutation DeleteDiagnosis($id: UUID!) @auth(level: USER) {
+  failureDiagnosis_delete(id: $id)
+}
+
+query GetDiagnosis($id: UUID!) @auth(level: USER) {
+  failureDiagnosis(id: $id) { rootCauseSummary confidenceScore suggestedFix }
+}
+
+query ListDiagnoses @auth(level: USER) {
+  failureDiagnoses(limit: 50) { rootCauseSummary confidenceScore }
+}
+
+mutation CreateRegressionTest($name: String!, $out: String!, $agentId: UUID!, $traceId: UUID!) @auth(level: USER) {
+  regressionTest_insert(data: {name: $name, expectedOutput: $out, agentId: $agentId, sourceTraceId: $traceId})
+}
+
+mutation UpdateTestStatus($id: UUID!, $status: String!) @auth(level: USER) {
+  regressionTest_update(id: $id, data: {lastRunStatus: $status})
+}
+
+mutation DeleteTest($id: UUID!) @auth(level: USER) {
+  regressionTest_delete(id: $id)
+}
+
+query GetTest($id: UUID!) @auth(level: USER) {
+  regressionTest(id: $id) { name expectedOutput lastRunStatus }
+}
+
+query ListTests @auth(level: USER) {
+  regressionTests(limit: 50) { name lastRunStatus }
+}
