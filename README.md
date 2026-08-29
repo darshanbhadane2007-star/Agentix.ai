@@ -11,7 +11,7 @@
 
 ## Overview
 
-**LoopBack AI** is a full-stack observability and debugging platform for autonomous AI agents in production. It provides end-to-end visibility from real-time telemetry capture to root-cause analysis, sandbox replay, regression testing, and release quality gating.
+**Agentix AI** is a full-stack observability and debugging platform for autonomous AI agents in production. It provides end-to-end visibility from real-time telemetry capture to root-cause analysis, sandbox replay, regression testing, and release quality gating.
 
 > "Your AI agent failed. Turn that failure into a test."
 
@@ -57,7 +57,7 @@ Detect ? Diagnose ? Replay ? Validate
 ## Project Structure
 
 ```
-loopback-ai-web/
+agentix-ai-web/
 +-- prisma/schema.prisma           # Database schema
 +-- src/
 �   +-- app/
@@ -130,11 +130,11 @@ cp .env.example .env
 
 Edit `.env`:
 ```env
-NEXTAUTH_SECRET="loopback-ai-super-secret-key-32chars-minimum"
+NEXTAUTH_SECRET="agentix-ai-super-secret-key-32chars-minimum"
 NEXTAUTH_URL="http://localhost:3000"
 
 # Optional: PostgreSQL for persistent storage
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/loopback_ai?schema=public"
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/agentix_ai?schema=public"
 
 # Optional: Google OAuth
 GOOGLE_CLIENT_ID=""
@@ -195,14 +195,14 @@ Open [http://localhost:3000](http://localhost:3000)
 ### Python SDK Quick Start
 
 ```bash
-pip install loopback-ai
+pip install agentix-ai
 ```
 
 ```python
-from loopback import LoopBack, SpanType
+from agentix import Agentix, SpanType
 import os
 
-client = LoopBack(api_key=os.getenv("LOOPBACK_API_KEY"), environment="production")
+client = Agentix(api_key=os.getenv("AGENTIX_API_KEY"), environment="production")
 
 @client.trace_agent(name="customer-support-agent")
 def run_agent(user_query: str):
@@ -309,4 +309,4 @@ npx prisma db push # Push schema to database
 
 ## License
 
-MIT � 2026 LoopBack AI Inc.
+MIT © 2026 Agentix AI Inc.

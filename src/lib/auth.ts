@@ -36,6 +36,12 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        name: { label: "Name", type: "text" },
+        phoneNumber: { label: "Phone", type: "text" },
+        userId: { label: "User ID", type: "text" },
+        orgId: { label: "Org ID", type: "text" },
+        role: { label: "Role", type: "text" },
+        bridge: { label: "Bridge", type: "text" },
       },
 
       async authorize(credentials) {
@@ -82,8 +88,8 @@ export const authOptions: NextAuthOptions = {
       },
     }),
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     }),
   ],
 

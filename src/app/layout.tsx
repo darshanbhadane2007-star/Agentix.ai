@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
+import { AuthSessionProvider } from "@/components/session-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,8 +29,10 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} font-sans bg-background text-text antialiased min-h-screen flex flex-col`}
       >
-        <Navigation />
-        <main className="flex-1">{children}</main>
+        <AuthSessionProvider>
+          <Navigation />
+          <main className="flex-1">{children}</main>
+        </AuthSessionProvider>
       </body>
     </html>
   );
