@@ -106,10 +106,7 @@ export async function POST(request: NextRequest) {
     const { secureToken } = await import("@/lib/auth");
     const sessionBridge = secureToken(16); // 32-char hex
 
-    // Store the bridge token in a short-lived cookie that the credentials
-    // provider can read. The client immediately uses it via signIn and
-    // then it's discarded.
-    const response = NextResponse.json({
+    const responseBody = JSON.stringify({
       success: true,
       user: {
         id: user.id,
@@ -124,25 +121,18 @@ export async function POST(request: NextRequest) {
       bridge: sessionBridge,
     });
 
-    // Set short-lived cookie (5 min) consumed by the credentials provider
-    response.cookies.set({
-      name: "otp_bridge",
-      value: JSON.stringify({
-        userId: user.id,
-        phoneNumber: user.phoneNumber,
-        orgId: user.orgId,
-        role: user.role,
-        name: user.name,
-        email: user.email,
-        token: sessionBridge,
-      }),
-      httpOnly: true,
-      sameSite: "lax",
-      maxAge: 5 * 60,
-      path: "/",
+    // Build the response with the bridge token as an httpOnly cookie.
+    // Set cookies via headers to ensure they're forwarded in all environments
+    // (NextResponse.json() + .cookies.set() may not forward cookies in Next.js 16+).
+    const headers = new Headers({
+      "Content-Type": "application/json",
     });
+    const isProduction = process.env.NODE_ENV === "production";
+    const secureFlag = isProduction ? "; Secure" : "";
+    const cookieValue = `otp_bridge=${sessionBridge}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${5 * 60}${secureFlag}`;
+    headers.append("Set-Cookie", cookieValue);
 
-    return response;
+    return new Response(responseBody, { status: 200, headers });
   } catch (error) {
     logger.error("Verify OTP error", {
       error: error instanceof Error ? error.message : "unknown",

@@ -15,6 +15,7 @@ import {
   Layers
 } from "lucide-react";
 import { CodeBlock } from "@/components/code-block";
+import { ScrollLockedVideoHero } from "@/components/ui/scroll-locked-video-hero";
 
 export default function LandingPage() {
   const partnerLogos = [
@@ -93,87 +94,8 @@ export default function LandingPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background overflow-x-hidden">
-      {/* 1. HERO SECTION */}
-      <section className="relative pt-20 pb-16 px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
-        {/* Radial Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[500px] bg-primary/8 rounded-full blur-[120px] pointer-events-none" />
-
-        {/* Eyebrow Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-medium mb-6 relative z-10">
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <span>Agentrix Platform 2.0</span>
-        </div>
-
-        {/* H1 Headline */}
-        <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-text max-w-4xl leading-tight mb-6 relative z-10">
-          Your AI agent failed. <br />
-          <span className="text-primary">Turn that failure into a test.</span>
-        </h1>
-
-        {/* Sub-copy */}
-        <p className="text-lg text-textMuted max-w-2xl mb-8 relative z-10">
-          Capture production AI agent failures, explain root causes, replay them safely in a sandbox, and validate fixes before users see them again.
-        </p>
-
-        {/* CTAs */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 mb-16 relative z-10">
-          <Link
-            href="/app/overview"
-            className="px-6 py-3 bg-primary hover:bg-primaryHover text-white font-medium rounded-xl transition-all duration-200 text-sm shadow-xl shadow-primary/25 flex items-center gap-2"
-          >
-            Start Debugging Free
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/demo"
-            className="px-6 py-3 bg-surface hover:bg-surfaceHover border border-border text-text font-medium rounded-xl transition-colors text-sm"
-          >
-            Watch Interactive Demo
-          </Link>
-        </div>
-
-        {/* 3D Dashboard Mockup */}
-        <div className="w-full max-w-5xl relative z-10 [perspective:1200px]">
-          <div className="w-full bg-surface border border-border rounded-2xl p-4 shadow-2xl [transform:rotateX(12deg)] transition-transform duration-700 hover:[transform:rotateX(0deg)] [mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)]">
-            {/* Browser Chrome */}
-            <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-danger/80" />
-                <div className="w-3 h-3 rounded-full bg-warning/80" />
-                <div className="w-3 h-3 rounded-full bg-success/80" />
-              </div>
-              <div className="px-4 py-1 rounded-md bg-background border border-border text-xs text-textMuted font-mono">
-                https://app.Agentrix.ai/app/overview
-              </div>
-              <div className="w-12" />
-            </div>
-
-            {/* Internal Dashboard View */}
-            <div className="grid grid-cols-4 gap-4 mb-4 text-left">
-              <div className="p-3 rounded-xl bg-surfaceHover border border-border">
-                <div className="text-xs text-textMuted">Total Traces</div>
-                <div className="text-xl font-bold font-mono text-text">142,890</div>
-              </div>
-              <div className="p-3 rounded-xl bg-surfaceHover border border-border">
-                <div className="text-xs text-textMuted">Open Incidents</div>
-                <div className="text-xl font-bold font-mono text-danger">3 Active</div>
-              </div>
-              <div className="p-3 rounded-xl bg-surfaceHover border border-border">
-                <div className="text-xs text-textMuted">Safe Replays</div>
-                <div className="text-xl font-bold font-mono text-success">1,402</div>
-              </div>
-              <div className="p-3 rounded-xl bg-surfaceHover border border-border">
-                <div className="text-xs text-textMuted">Safety Score</div>
-                <div className="text-xl font-bold font-mono text-accent">99.4%</div>
-              </div>
-            </div>
-
-            <div className="h-44 bg-surfaceHover/60 rounded-xl border border-border p-4 flex items-center justify-center font-mono text-xs text-textMuted">
-              [ Interactive Recharts Agent Failure Timeline Component ]
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1. HERO — scroll-locked video background, Agentix.AI world */}
+      <ScrollLockedVideoHero />
 
       {/* 2. PARTNERS BAR */}
       <section className="py-12 border-y border-border bg-surface/30">

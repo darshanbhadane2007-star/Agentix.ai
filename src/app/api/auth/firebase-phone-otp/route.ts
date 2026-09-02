@@ -8,7 +8,6 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminAuth } from "@/lib/firebase-admin";
 
 export const runtime = "nodejs";
 
@@ -22,16 +21,46 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Firebase doesn't have a direct "send OTP" admin endpoint,
-    // but verifyPhoneNumber for create flow triggers OTP send.
-    // The actual client flow uses signInWithPhoneNumber + recaptcha.
-    // This endpoint is a placeholder for admin-initiated flows.
+    // Use Firebase Auth REST API to send phone OTP.
+    // This endpoint triggers the OTP via SMS/voice to the given phone number.
+    // Requires FIREBASE_API_KEY (or NEXT_PUBLIC_FIREBASE_API_KEY) env var.
+    const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Firebase not configured" },
+        { status: 500 }
+      );
+    }
 
+    const response = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:sendVerificationCode?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phoneNumber,
+          recaptchaToken: "", // Empty means use default recaptcha config
+        }),
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      console.error("Firebase sendVerificationCode error:", data);
+      return NextResponse.json(
+        { error: data.error?.message || "Failed to send OTP" },
+        { status: response.status }
+      );
+    }
+
+    // data.sessionInfo is the verification ID the client uses with confirm()
     return NextResponse.json({
       success: true,
-      message: "Use client-side signInWithPhoneNumber for OTP delivery",
+      sessionInfo: data.sessionInfo,
+      message: "OTP sent. Enter the 6-digit code on the login page.",
     });
   } catch (error) {
+    console.error("firebase-phone-otp error:", error);
     return NextResponse.json(
       { error: "Failed to send OTP" },
       { status: 500 }

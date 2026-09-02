@@ -44,16 +44,26 @@ export const authOptions: NextAuthOptions = {
         bridge: { label: "Bridge", type: "text" },
       },
 
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials) {
           return null;
         }
 
         // Phone-based auth (after OTP verification)
         if (credentials.phoneNumber && credentials.userId) {
-          // In a real production system, this would verify a one-time token.
-          // For dev convenience, we trust the userId/phoneNumber from the OTP flow.
-          // SECURITY: In production, use a signed token (JWT) instead.
+          // Read the one-time OTP bridge cookie from the request headers.
+          // The cookie is set by /api/auth/verify-otp or /api/auth/firebase-session.
+          const cookieHeader = req?.headers?.cookie as string | undefined;
+          const otpMatch = cookieHeader?.match(/otp_bridge=([^;]+)/);
+          const expectedBridge = otpMatch?.[1];
+          const providedBridge = credentials.bridge;
+
+          if (!expectedBridge || !providedBridge || expectedBridge !== providedBridge) {
+            // Bridge missing or invalid - fail authentication
+            return null;
+          }
+
+          // Bridge validated - return user from OTP flow
           return {
             id: credentials.userId as string,
             name: (credentials.name as string) || "User",

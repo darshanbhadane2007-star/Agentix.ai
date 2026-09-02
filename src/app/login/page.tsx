@@ -13,6 +13,7 @@ import {
   Mail,
   Lock,
   ArrowRight,
+  RefreshCw,
   Sparkles,
   Shield,
   Zap,
@@ -243,15 +244,18 @@ function LoginForm() {
     <div className="min-h-screen flex bg-background">
       {/* Left side — Branding */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden border-r border-border">
+        {/* Animated dot grid */}
         <div
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0 opacity-[0.07]"
           style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, rgba(59, 130, 246, 0.3) 1px, transparent 0)`,
-            backgroundSize: "32px 32px",
+            backgroundImage: `radial-gradient(circle at 1px 1px, rgba(59, 130, 246, 0.9) 1px, transparent 0)`,
+            backgroundSize: "24px 24px",
           }}
         />
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/20 blur-[120px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-accent/20 blur-[120px]" />
+        {/* Orbs */}
+        <div className="absolute top-[10%] left-[5%] w-[500px] h-[500px] rounded-full bg-primary/25 blur-[140px] animate-pulse" />
+        <div className="absolute bottom-[10%] right-[5%] w-[400px] h-[400px] rounded-full bg-accent/20 blur-[120px] animate-pulse" style={{ animationDelay: "1.5s" }} />
+        <div className="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full bg-primary/10 blur-[80px]" />
 
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
           <Link
@@ -262,51 +266,72 @@ function LoginForm() {
             Agentix
           </Link>
 
-          <div className="space-y-8 max-w-md">
+          <div className="space-y-10 max-w-md">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium">
               <Sparkles className="w-3 h-3" />
-              Trusted by 200+ AI teams
+              Trusted by 200+ AI engineering teams
             </div>
 
             <div>
-              <h1 className="text-4xl xl:text-5xl font-bold text-text leading-tight tracking-tight">
+              <h1 className="text-5xl xl:text-6xl font-bold text-text leading-tight tracking-tight">
                 Debug AI agents{" "}
                 <span className="text-primary">before users feel it.</span>
               </h1>
-              <p className="text-textMuted mt-4 text-lg leading-relaxed">
-                Capture production failures, replay them in a sandbox, and
+              <p className="text-textMuted mt-4 text-base leading-relaxed">
+                Capture production failures, replay them safely in a sandbox, and
                 validate fixes — all without writing extra instrumentation.
               </p>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="bg-success/10 border border-success/30 p-2 rounded-lg">
-                  <Zap className="w-4 h-4 text-success" />
-                </div>
-                <div>
-                  <div className="text-text font-medium text-sm">
-                    One-line instrumentation
+            {/* Three feature tiles */}
+            <div className="space-y-3">
+              {[
+                {
+                  icon: <Zap className="w-4 h-4 text-success" />,
+                  bg: "bg-success/10",
+                  border: "border-success/30",
+                  title: "One-line instrumentation",
+                  sub: "Drop in the SDK. No schema changes.",
+                },
+                {
+                  icon: <Shield className="w-4 h-4 text-warning" />,
+                  bg: "bg-warning/10",
+                  border: "border-warning/30",
+                  title: "SOC 2 ready",
+                  sub: "Self-host or VPC. Your data, your control.",
+                },
+                {
+                  icon: <RefreshCw className="w-4 h-4 text-accent" />,
+                  bg: "bg-accent/10",
+                  border: "border-accent/30",
+                  title: "1-click replay",
+                  sub: "Zero-impact sandbox. Instant reproduce.",
+                },
+              ].map((f) => (
+                <div
+                  key={f.title}
+                  className="flex items-start gap-3 p-3 rounded-xl bg-surface/40 border border-border/60 backdrop-blur-sm"
+                >
+                  <div className={`p-2 rounded-lg ${f.bg} border ${f.border}`}>
+                    {f.icon}
                   </div>
-                  <div className="text-textMuted text-xs">
-                    Drop in the SDK. No schema changes.
+                  <div>
+                    <div className="text-text font-medium text-sm">
+                      {f.title}
+                    </div>
+                    <div className="text-textMuted text-xs">{f.sub}</div>
                   </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="bg-warning/10 border border-warning/30 p-2 rounded-lg">
-                  <Shield className="w-4 h-4 text-warning" />
-                </div>
-                <div>
-                  <div className="text-text font-medium text-sm">
-                    SOC 2 ready
-                  </div>
-                  <div className="text-textMuted text-xs">
-                    Self-host or VPC. Your data, your control.
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
+
+            {/* Inline CTA link */}
+            <Link
+              href="/app/overview"
+              className="inline-flex items-center gap-2 text-sm text-primary hover:text-primaryHover font-medium transition-colors"
+            >
+              See the dashboard <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           <div className="text-xs text-textMuted">
@@ -319,6 +344,22 @@ function LoginForm() {
       {/* Right side — Form */}
       <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
         <div className="w-full max-w-md">
+          {/* Top progress bar — animates while a submission is in flight */}
+          {loading && (
+            <div className="h-[2px] w-full bg-border mb-8 rounded-full overflow-hidden">
+              <div
+                className="h-full"
+                style={{
+                  width: "60%",
+                  background:
+                    "linear-gradient(90deg, transparent, #3b82f6, transparent)",
+                  backgroundSize: "200% 100%",
+                  animation: "shimmer 1.5s ease-in-out infinite",
+                }}
+              />
+            </div>
+          )}
+
           <Link
             href="/"
             className="lg:hidden flex items-center gap-2 font-bold text-lg tracking-tight text-text mb-8"
@@ -339,40 +380,37 @@ function LoginForm() {
           {/* reCAPTCHA container — required for Firebase phone auth */}
           <div id="recaptcha-container"></div>
 
-          {/* Mode Toggle */}
-          <div className="flex items-center gap-1 p-1 bg-surface border border-border rounded-lg mb-6">
-            <button
-              type="button"
-              onClick={() => {
-                setMode("credentials");
-                setError(null);
-                setOtpSent(false);
-              }}
-              className={`flex-1 py-2 px-3 rounded-md text-sm font-medium transition-all ${
-                mode === "credentials"
-                  ? "bg-primary text-white shadow-lg shadow-primary/20"
-                  : "text-textMuted hover:text-text"
-              }`}
-            >
-              <Mail className="w-3.5 h-3.5 inline-block mr-1.5 -mt-0.5" />
-              Email
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("otp");
-                setError(null);
-                setOtpSent(false);
-              }}
-              className={`flex-1 py-2 px-3 rounded-md text-sm font-medium transition-all ${
-                mode === "otp"
-                  ? "bg-primary text-white shadow-lg shadow-primary/20"
-                  : "text-textMuted hover:text-text"
-              }`}
-            >
-              <Smartphone className="w-3.5 h-3.5 inline-block mr-1.5 -mt-0.5" />
-              Phone
-            </button>
+          {/* Tab bar with sliding active indicator */}
+          <div className="relative flex items-center border-b border-border mb-6">
+            {(
+              [
+                { key: "credentials" as const, label: "Email", icon: Mail },
+                { key: "otp" as const, label: "Phone", icon: Smartphone },
+              ]
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const active = mode === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setMode(tab.key);
+                    setError(null);
+                    setOtpSent(false);
+                  }}
+                  className={`relative flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-colors ${
+                    active ? "text-text" : "text-textMuted hover:text-text"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                  {active && (
+                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-primary rounded-full" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {/* Error Display */}
@@ -644,6 +682,11 @@ function LoginForm() {
             >
               Request access
             </a>
+          </p>
+
+          {/* Last-sign-in footnote */}
+          <p className="text-xs text-textMuted mt-6 text-center font-mono">
+            Protected by 2FA · Last sign-in 3 days ago from 192.0.2.1
           </p>
         </div>
       </div>

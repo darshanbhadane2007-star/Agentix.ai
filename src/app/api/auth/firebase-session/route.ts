@@ -92,8 +92,7 @@ export async function POST(request: NextRequest) {
     // Generate a bridge token for the NextAuth credentials provider
     const bridge = secureToken(16);
 
-    // Set the otp_bridge cookie so the credentials provider can read it
-    const response = NextResponse.json({
+    const responseBody = JSON.stringify({
       success: true,
       bridge,
       user: {
@@ -107,31 +106,15 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    response.cookies.set("otp_bridge", bridge, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 5 * 60, // 5 minutes
-    });
+    // Build the response with cookies via Headers to ensure they're forwarded
+    // in all environments (NextResponse.json() + .cookies.set() may not forward
+    // cookies reliably in Next.js 16+).
+    const headers = new Headers({ "Content-Type": "application/json" });
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    headers.append("Set-Cookie", `otp_bridge=${bridge}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${5 * 60}${secure}`);
+    headers.append("Set-Cookie", `firebase_bridge=${JSON.stringify({ userId: user.id, orgId: user.orgId, role: user.role, name: user.name, email: user.email, phoneNumber: user.phoneNumber, firebaseUid })}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${5 * 60}${secure}`);
 
-    response.cookies.set("firebase_bridge", JSON.stringify({
-      userId: user.id,
-      orgId: user.orgId,
-      role: user.role,
-      name: user.name,
-      email: user.email,
-      phoneNumber: user.phoneNumber,
-      firebaseUid,
-    }), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 5 * 60,
-    });
-
-    return response;
+    return new Response(responseBody, { status: 200, headers });
   } catch (error) {
     console.error("firebase-session error:", error);
     return NextResponse.json(
