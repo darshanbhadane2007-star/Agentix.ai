@@ -20,6 +20,7 @@ export async function POST(
       return NextResponse.json({ error: "Release not found" }, { status: 404 });
     }
 
+    if (release.status !== "PENDING") return Response.json({error:"This release was already decided"}, {status:409});
     release.status = "APPROVED";
 
     memoryStore.auditLogs.unshift({

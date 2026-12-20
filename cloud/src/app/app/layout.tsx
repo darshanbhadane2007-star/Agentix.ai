@@ -39,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [environment, setEnvironment] = useState("Production");
+
 
   const handleSignOut = () => {
     void logout();
@@ -53,30 +53,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20 text-primary">
             <Activity className="w-5 h-5" />
           </div>
-          <span>Agentrix</span>
+          <span>Agentix</span>
         </Link>
 
-        {/* Org & Environment Selectors */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-surfaceHover border border-border text-xs font-semibold text-text">
-            <span className="truncate">Acme Corp</span>
-            <span className="px-1.5 py-0.5 rounded bg-primary/20 text-primary text-[10px] uppercase font-mono">ORG</span>
-          </div>
-
-          <div className="relative">
-            <select
-              value={environment}
-              onChange={(e) => setEnvironment(e.target.value)}
-              className="w-full h-9 px-3 pr-8 rounded-lg bg-background border border-border text-text text-xs appearance-none font-mono focus:outline-none focus:border-primary"
-            >
-              <option value="Production">Env: Production</option>
-              <option value="Staging">Env: Staging</option>
-              <option value="Development">Env: Development</option>
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-textMuted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
-        </div>
-
+        <p className="px-2 text-sm text-textMuted">Personal workspace</p>
         {/* Main Navigation Links */}
         <nav className="space-y-1">
           <div className="px-2 text-[10px] font-mono text-textMuted uppercase tracking-wider mb-2">
@@ -155,21 +135,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   );
 
   return (
-    <div className="min-h-screen flex bg-background text-text">
+    <div className="min-h-screen flex flex-col md:flex-row bg-background text-text">
       {/* Desktop Sidebar */}
       <div className="hidden md:flex shrink-0">
         <SidebarContent />
       </div>
 
       {/* Mobile Drawer Header */}
-      <div className="md:hidden flex-1 flex flex-col min-w-0">
+      <div className="md:hidden">
         <header className="h-16 px-4 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-40">
           <Link href="/app/overview" className="flex items-center gap-2 font-bold text-text">
             <Activity className="w-5 h-5 text-primary" />
-            Agentrix
+            Agentix
           </Link>
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}
             className="p-2 text-textMuted hover:text-text"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -177,21 +157,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         {mobileOpen && (
-          <div className="fixed inset-0 top-16 z-50 bg-background/95 backdrop-blur-sm md:hidden">
+          <div className="fixed inset-0 top-16 overflow-y-auto z-50 bg-background/95 backdrop-blur-sm md:hidden">
             <SidebarContent />
           </div>
         )}
 
-        <main className="flex-1 p-6 overflow-y-auto max-w-7xl w-full mx-auto">{children}</main>
       </div>
-
-      {/* Desktop Main Content */}
-      <div className="hidden md:flex flex-1 flex-col min-w-0 overflow-y-auto max-w-7xl mx-auto p-8">
-        {children}
-      </div>
+      <main className="flex-1 min-w-0 overflow-x-auto max-w-7xl w-full mx-auto p-4 md:p-8">{children}</main>
     </div>
   );
 }
-
-
-

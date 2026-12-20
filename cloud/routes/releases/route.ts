@@ -23,14 +23,19 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { title, qualityScore, safetyScore, latencyMs } = body;
 
+    if (typeof title !== "string" || !title.trim() || title.length > 180 ||
+        ![qualityScore, safetyScore].every(s => Number.isFinite(s) && s >= 0 && s <= 100) ||
+        !Number.isFinite(latencyMs) || latencyMs < 0) {
+      return Response.json({error:"Supply a title, scores from 0 to 100 and a nonnegative latency"}, {status:400});
+    }
     const newRelease: ReleaseData = {
       id: secureId("REL"),
       orgId: guard.orgId,
-      title: title || "Candidate Agent Release Build",
+      title: title.trim(),
       status: "PENDING",
-      qualityScore: qualityScore || 95.2,
-      safetyScore: safetyScore || 99.4,
-      latencyMs: latencyMs || 1350,
+      qualityScore,
+      safetyScore,
+      latencyMs,
       createdAt: new Date().toISOString()
     };
 

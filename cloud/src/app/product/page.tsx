@@ -9,9 +9,9 @@ export default function ProductPage() {
       icon: <Search className="w-6 h-6 text-primary" />,
       title: "1. Real-time Telemetry & Span Waterfall",
       description: "Capture exact timing, token costs, model responses, and RAG retrieval chunks without added latency.",
-      code: `import { Agentrix } from "agentrix";
+      code: `import { Agentix } from "agentrix";
 
-const lb = new Agentrix({ apiKey: process.env.Agentrix_API_KEY });
+const lb = new Agentix({ apiKey: process.env.Agentix_API_KEY });
 const tracer = lb.tracer("customer-support-agent");
 
 await tracer.trace("handle_user_query", async (span) => {
@@ -24,7 +24,7 @@ await tracer.trace("handle_user_query", async (span) => {
       icon: <AlertTriangle className="w-6 h-6 text-warning" />,
       title: "2. Root-Cause AI Diagnostics Engine",
       description: "Automated failure classification categorizing prompt injections, stale citations, and rogue tool loops.",
-      code: `// Agentrix Automated Diagnostic Report
+      code: `// Agentix Automated Diagnostic Report
 {
   "incident_id": "INC-001",
   "category": "STALE_VECTOR_INDEX",
@@ -37,7 +37,7 @@ await tracer.trace("handle_user_query", async (span) => {
       icon: <RefreshCw className="w-6 h-6 text-accent" />,
       title: "3. 1-Click Deterministic Sandbox Replay",
       description: "Re-run isolated agent traces locally or in cloud sandboxes with state overrides.",
-      code: `$ Agentrix replay trc_kb_stale_891 \\
+      code: `$ Agentix replay trc_kb_stale_891 \\
   --override-system-prompt="./prompts/v2_patch.txt" \\
   --mock-retrieval="./fixtures/v2_docs.json"
 
@@ -49,9 +49,9 @@ await tracer.trace("handle_user_query", async (span) => {
       icon: <CheckCircle2 className="w-6 h-6 text-success" />,
       title: "4. Failure-to-Test Generator",
       description: "Automatically turn verified replay fixes into permanent CI/CD regression assertions.",
-      code: `@pytest.mark.Agentrix
+      code: `@pytest.mark.Agentix
 def font_test_stale_citation():
-    test_case = Agentrix.load_regression_case("INC-001")
+    test_case = Agentix.load_regression_case("INC-001")
     output = agent.run(test_case.input)
     assert "deprecated" not in output
     assert test_case.verify_citation(output)`
@@ -60,7 +60,7 @@ def font_test_stale_citation():
       icon: <ShieldCheck className="w-6 h-6 text-primary" />,
       title: "5. Release Quality & Safety Gate",
       description: "Set strict thresholds for quality scores, latency limits, and safety metrics before production deployment.",
-      code: `# Agentrix-release.yml
+      code: `# Agentix-release.yml
 release_gate:
   min_quality_score: 90.0
   min_safety_score: 98.5
@@ -82,8 +82,8 @@ release_gate:
     <div className="min-h-screen bg-background py-16 px-6 max-w-7xl mx-auto">
       <div className="text-center max-w-3xl mx-auto mb-16">
         <h1 className="text-4xl md:text-5xl font-bold text-text mb-4">
-          Agentrix Module Architecture
-        </h1>
+          Agentix workflow examples
+        </h1><p>Illustrative pseudocode. For working HTTP requests see the developer guide.</p>
         <p className="text-textMuted text-lg">
           An end-to-end reliability platform designed specifically for non-deterministic AI agent architectures.
         </p>

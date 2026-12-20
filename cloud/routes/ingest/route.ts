@@ -8,23 +8,23 @@ import { secureId, secureShortId } from "@/lib/auth";
 const SpanSchema = z.object({
   id: z.string().optional(),
   type: z.enum(["llm", "tool", "retrieval", "policy", "error"]),
-  name: z.string(),
-  durationMs: z.number(),
+  name: z.string().trim().min(1).max(200),
+  durationMs: z.number().finite().nonnegative(),
   status: z.enum(["ok", "warning", "error"]),
   input: z.string().optional(),
   output: z.string().optional(),
   model: z.string().optional(),
-  inputTokens: z.number().optional(),
-  outputTokens: z.number().optional()
+  inputTokens: z.number().int().nonnegative().safe().optional(),
+  outputTokens: z.number().int().nonnegative().safe().optional()
 });
 
 const IngestSchema = z.object({
-  agentName: z.string().min(1),
-  spans: z.array(SpanSchema),
-  durationMs: z.number().positive(),
-  costUsd: z.number().nonnegative(),
-  inputTokens: z.number().nonnegative(),
-  outputTokens: z.number().nonnegative()
+  agentName: z.string().trim().min(1).max(120),
+  spans: z.array(SpanSchema).min(1).max(500),
+  durationMs: z.number().finite().positive(),
+  costUsd: z.number().finite().nonnegative(),
+  inputTokens: z.number().int().nonnegative().safe(),
+  outputTokens: z.number().int().nonnegative().safe()
 });
 
 export async function POST(request: NextRequest) {
@@ -45,6 +45,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validated = IngestSchema.parse(body);
 
+    const ids = validated.spans.flatMap(s => s.id ? [s.id] : []);
+    if (new Set(ids).size !== ids.length) return Response.json({error:"Duplicate span ID"}, {status:400});
     const hasError = validated.spans.some((s) => s.status === "error" || s.type === "error");
     const hasWarning = validated.spans.some((s) => s.status === "warning");
 
@@ -74,7 +76,7 @@ export async function POST(request: NextRequest) {
         id: secureShortId("INC"),
         orgId: guard.orgId,
         traceId: newTrace.id,
-        title: `Automated Incident Detected: ${newTrace.agentName}`,
+        title: `Trace error in ${newTrace.agentName}`,
         severity: "SEV2",
         status: "OPEN",
         rootCause: `Ingestion detected error span in trace execution: ${validated.spans.find((s) => s.status === "error")?.name || "Span error"}`,

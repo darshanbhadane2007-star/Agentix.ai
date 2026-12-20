@@ -27,7 +27,6 @@ export default function IncidentsPage() {
   const handleSimulate = async () => {
     setSimulating(true);
     try {
-      await cloudFetch("/api/seed", { method: "POST" });
       await mutate();
     } catch (e) {
       console.error(e);
@@ -68,7 +67,7 @@ export default function IncidentsPage() {
           className="px-4 py-2 bg-primary hover:bg-primaryHover text-white rounded-xl text-sm font-medium transition-colors shadow-lg shadow-primary/20 flex items-center gap-2"
         >
           <AlertCircle className="w-4 h-4" />
-          {simulating ? "Simulating..." : "Simulate Incident"}
+          {simulating ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
@@ -115,7 +114,7 @@ export default function IncidentsPage() {
           title="No Active Incidents"
           description="All production agents are operating cleanly within policy parameters."
           action={handleSimulate}
-          actionLabel="Simulate Incident"
+          actionLabel="Refresh"
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

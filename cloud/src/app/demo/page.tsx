@@ -59,7 +59,7 @@ export default function DemoPage() {
           Interactive Platform Demo
         </h1>
         <p className="text-textMuted text-base max-w-xl mx-auto">
-          Experience how Agentrix detects, diagnoses, replays, and validates agent failures in real-time.
+          Experience how Agentix detects, diagnoses, replays, and validates agent failures in real-time.
         </p>
       </div>
 
@@ -129,7 +129,7 @@ export default function DemoPage() {
               </div>
             </div>
             <CodeBlock
-              code={`$ Agentrix replay trc_kb_stale_891 --patch-index=v2.0
+              code={`$ Agentix replay trc_kb_stale_891 --patch-index=v2.0
 [+] Replaying 3 execution spans...
 [+] KnowledgeBase.search -> 110ms (Status: OK)
 [+] gpt-4o -> 1650ms (Status: OK)

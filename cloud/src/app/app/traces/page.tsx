@@ -26,11 +26,11 @@ export default function TracesPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  const queryUrl = `/api/traces?page=${page}&limit=10&status=${status}&agentName=${agentName}&search=${encodeURIComponent(
+  const queryUrl = `/api/traces?page=${page}&limit=10&status=${status}&agentName=${encodeURIComponent(agentName)}&search=${encodeURIComponent(
     debouncedSearch
   )}`;
 
-  const { data, isLoading } = useSWR(queryUrl, fetcher);
+  const { data, isLoading, error, mutate } = useSWR(queryUrl, fetcher);
 
   const columns = [
     {
@@ -81,6 +81,7 @@ export default function TracesPage() {
 
   const totalPages = Math.max(Math.ceil((data?.total || 0) / 10), 1);
 
+  if (error) return <p role="alert">Could not load traces. <button className="underline" onClick={()=>mutate()}>Try again</button></p>
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -99,7 +100,7 @@ export default function TracesPage() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-surface border border-border">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-textMuted absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
+          <input aria-label="Search traces"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -115,7 +116,7 @@ export default function TracesPage() {
           </div>
 
           <select
-            value={status}
+            aria-label="Filter by status" value={status}
             onChange={(e) => {
               setStatus(e.target.value);
               setPage(1);
@@ -129,7 +130,7 @@ export default function TracesPage() {
           </select>
 
           <select
-            value={agentName}
+            aria-label="Filter by agent" value={agentName}
             onChange={(e) => {
               setAgentName(e.target.value);
               setPage(1);
@@ -137,10 +138,7 @@ export default function TracesPage() {
             className="h-10 px-3 rounded-xl bg-background border border-border text-xs text-text font-mono focus:outline-none focus:border-primary"
           >
             <option value="ALL">All Agents</option>
-            <option value="customer-support-agent">customer-support-agent</option>
-            <option value="code-review-agent">code-review-agent</option>
-            <option value="research-agent">research-agent</option>
-            <option value="sql-query-agent">sql-query-agent</option>
+            {data?.agents?.map((name:string)=><option key={name} value={name}>{name}</option>)}
           </select>
         </div>
       </div>

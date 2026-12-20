@@ -22,15 +22,14 @@ export async function POST(request: NextRequest) {
   try {
     // Run all tests action — only run the org's tests
     const orgTests = memoryStore.regressionTests.filter((t) => t.orgId === guard.orgId);
-    orgTests.forEach((t) => {
-      t.status = "RUNNING";
-      t.lastRunAt = new Date().toISOString();
-    });
-
-    const trace=memoryStore.traces.find(t=>t.id===newReplay.sourceTraceId);
-    newReplay.status=trace && !trace.spans.some(s=>s.status==="error")?"SUCCESS":"FAILED";
-    newReplay.diffSummary="Recorded span check only. "+newReplay.diffSummary;
-
+    const incidents = new Map(memoryStore.incidents.filter(i => i.orgId === guard.orgId).map(i => [i.id,i.traceId]));
+    const traces = new Map(memoryStore.traces.filter(t => t.orgId === guard.orgId).map(t => [t.id,t]));
+    for (const test of orgTests) {
+      const trace = traces.get(incidents.get(test.incidentId));
+      if (!trace?.spans.length) return Response.json({error:"Missing recorded spans for this suite"}, {status:409});
+      test.status = trace.spans.some(s => s.type === "error" || s.status === "error") ? "FAILING" : "PASSING";
+      test.lastRunAt = new Date().toISOString();
+    }
     return NextResponse.json({
       success: true,
       regressionTests: orgTests

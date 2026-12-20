@@ -23,14 +23,15 @@ export default function ReplaysPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if(!inputTraceId.trim() || creating)return;
     setCreating(true);
     try {
       await cloudFetch("/api/replays", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          traceId: inputTraceId || "trc_kb_stale_891",
-          diffSummary: diffInput || "Custom prompt sandwich patch + tool loop threshold"
+          traceId: inputTraceId.trim(),
+          diffSummary: diffInput.trim()
         })
       });
       setInputTraceId("");

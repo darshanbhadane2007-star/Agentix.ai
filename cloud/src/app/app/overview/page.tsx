@@ -41,7 +41,6 @@ export default function OverviewPage() {
   const handleSeed = async () => {
     setSeeding(true);
     try {
-      await cloudFetch("/api/seed", { method: "POST" });
       await mutate();
     } catch (e) {
       console.error(e);
@@ -73,7 +72,7 @@ export default function OverviewPage() {
             className="px-4 py-2.5 bg-surfaceHover border border-border hover:border-primary/40 text-text rounded-xl text-sm font-medium transition-all flex items-center gap-2 disabled:opacity-50"
           >
             <Database className="w-4 h-4 text-primary" />
-            {seeding ? "Seeding..." : "Seed Demo Data"}
+            {seeding ? "Refreshing…" : "Refresh"}
           </button>
 
           <Link

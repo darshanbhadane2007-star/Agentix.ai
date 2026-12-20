@@ -1,1 +1,18 @@
-import {Space} from './space';import {createRoot} from 'react-dom/client';import './app/globals.css';import P0 from './app/page.tsx';import P1 from './app/demo/page.tsx';import P2 from './app/developers/page.tsx';import P3 from './app/product/page.tsx';import P4 from './app/security/page.tsx';import P5 from './app/playbook/page.tsx';import P6 from './app/status/page.tsx';let Page=[P0,P1,P2,P3,P4,P5,P6][["","demo","developers","product","security","playbook","status"].indexOf(location.pathname.split('/')[1])]||P0;createRoot(document.getElementById('root')).render(/^(\/app|\/login)/.test(location.pathname)?<Space/>:<><nav style={{background:'#101723',color:'white',display:'flex',justifyContent:'center',gap:20,padding:14,flexWrap:'wrap'}}><a href="/">Agentix</a><a href="/demo">Interactive demo</a><a href="/developers">Developers</a><a href="/app/overview">Open workspace →</a></nav><Page/></>)
+import {lazy,Suspense} from 'react'
+import {createRoot} from 'react-dom/client'
+import './app/globals.css'
+const Space=lazy(()=>import('./space').then(({Space})=>({default:Space})))
+const pages=import.meta.glob(['./app/page.tsx','./app/*/page.tsx'])
+const route=location.pathname.replace(/\/+$/,'')
+const page=pages['./app'+route+'/page.tsx']
+const Page=page?lazy(page):null
+createRoot(document.getElementById('root')!).render(
+ <Suspense fallback={<p role="status" className="p-6">Loading Agentix…</p>}>
+ {/^\/(app|login)(\/|$)/.test(route)?<Space/>:<>
+  <nav className="flex flex-wrap justify-center gap-4 p-4 bg-surface text-text">
+    <a href="/">Agentix</a><a href="/demo">Interactive demo</a><a href="/developers">Developers</a><a href="/app/overview">Open workspace →</a>
+  </nav>
+  {Page?<Page/>:<main className="p-8">Page not found. <a href="/">Return home</a></main>}
+ </>}
+ </Suspense>
+)

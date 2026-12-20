@@ -8,8 +8,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = Math.min(parseInt(searchParams.get("limit") || "10", 10) || 10, 100);
+    const page = Number(searchParams.get("page") ?? 1);
+    const limit = Number(searchParams.get("limit") ?? 10);
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return Response.json({error:"Expected a positive page and a limit from 1 to 100"}, {status:400});
+    }
     const status = searchParams.get("status") || "ALL";
     const agentName = searchParams.get("agentName") || "ALL";
     const search = (searchParams.get("search") || "").toLowerCase();
@@ -17,6 +20,7 @@ export async function GET(request: NextRequest) {
     // Scope to the caller's org
     let filtered = memoryStore.traces.filter((t) => t.orgId === guard.orgId);
 
+    const agents = Array.from(new Set(filtered.map(t => t.agentName))).sort();
     if (status !== "ALL") {
       filtered = filtered.filter((t) => t.status.toUpperCase() === status.toUpperCase());
     }
@@ -39,7 +43,8 @@ export async function GET(request: NextRequest) {
     const paginated = filtered.slice(startIndex, startIndex + limit);
 
     return NextResponse.json({
-      traces: paginated,
+      traces: paginated.map(({spans, ...trace}) => ({...trace, spanCount: spans.length})),
+      agents,
       total,
       page,
       limit

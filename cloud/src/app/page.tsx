@@ -122,7 +122,7 @@ export default function LandingPage() {
       <section className="py-24 px-6 max-w-7xl mx-auto w-full">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-text mb-4">
-            The Agentrix Workflow
+            The Agentix Workflow
           </h2>
           <p className="text-textMuted text-base max-w-xl mx-auto">
             From production anomaly detection to automated regression test suite integration.
@@ -188,7 +188,7 @@ export default function LandingPage() {
           </p>
 
           <div className="inline-block max-w-md w-full mb-8">
-            <CodeBlock code="pip install agentrix" language="bash" />
+            <CodeBlock code="POST /api/ingest" language="bash" />
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -213,7 +213,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2 font-bold text-text">
             <Activity className="w-5 h-5 text-primary" />
-            Agentrix
+            Agentix
           </div>
           <div className="flex items-center gap-6 text-sm text-textMuted">
             <Link href="/product" className="hover:text-text">Product</Link>
@@ -223,7 +223,7 @@ export default function LandingPage() {
             <Link href="/status" className="hover:text-text">Status</Link>
           </div>
           <p className="text-xs text-textMuted font-mono">
-            © {new Date().getFullYear()} Agentrix Inc. All rights reserved.
+            © {new Date().getFullYear()} Agentix
           </p>
         </div>
       </footer>

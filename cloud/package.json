@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "build": "esbuild server/api.ts --bundle --platform=node --format=esm --alias:@/lib/auth=./server/auth.ts --alias:@/lib/rate-limit=./src/lib/rate-limit.ts --outfile=api/service.mjs && vite build"
+    "build": "esbuild server/api.ts --bundle --platform=node --format=esm --alias:@/lib/auth=./server/auth.ts --alias:@/lib/rate-limit=./src/lib/rate-limit.ts --outfile=api/service.mjs && vite build",
+    "test": "npm run build && node tests/service.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

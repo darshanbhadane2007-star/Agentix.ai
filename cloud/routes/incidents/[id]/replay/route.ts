@@ -21,23 +21,17 @@ export async function POST(
       return NextResponse.json({ error: "Incident not found" }, { status: 404 });
     }
 
+    const trace = memoryStore.traces.find(t => t.orgId === guard.orgId && t.id === incident.traceId);
+    if (!trace?.spans.length) return Response.json({error: "No recorded trace found"}, {status:404});
+    const failed = trace.spans.filter(s => s.status === "error" || s.type === "error").length;
     const newReplay: ReplayData = {
-      id: secureId("rpl"),
-      orgId: guard.orgId,
-      sourceTraceId: incident.traceId,
-      incidentId,
-      status: "RUNNING",
-      diffSummary: `Replay execution triggered for incident ${incidentId}. Applying auto-patch test schema...`,
-      durationMs: 2400,
+      id: secureId("rpl"), orgId: guard.orgId, sourceTraceId: trace.id, incidentId,
+      status: failed ? "FAILED" : "SUCCESS",
+      durationMs: trace.durationMs,
+      diffSummary: ("Recorded trace · " + failed + " of " + trace.spans.length + " spans failed. " + "").trim(),
       createdAt: new Date().toISOString()
     };
-
     memoryStore.replays.unshift(newReplay);
-
-    // Simulate completion after a brief delay
-    const trace=memoryStore.traces.find(t=>t.id===newReplay.sourceTraceId);
-    newReplay.status=trace && !trace.spans.some(s=>s.status==="error")?"SUCCESS":"FAILED";
-    newReplay.diffSummary="Recorded span check only. "+newReplay.diffSummary;
 
     return NextResponse.json({
       success: true,
