@@ -215,7 +215,7 @@ export default function LandingPage() {
             <Activity className="w-5 h-5 text-primary" />
             Agentix
           </div>
-          <div className="flex items-center gap-6 text-sm text-textMuted">
+          <div className="flex flex-wrap justify-center items-center gap-4 text-sm text-textMuted">
             <Link href="/product" className="hover:text-text">Product</Link>
             <Link href="/developers" className="hover:text-text">Developers</Link>
             <Link href="/playbook" className="hover:text-text">Playbook</Link>

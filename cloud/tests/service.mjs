@@ -10,7 +10,7 @@ async function call(path,id,body){
  console.log(path,status);return {status,value}
 }
 assert.equal((await call('traces')).status,401)
-const a=(await call('overview/stats','alpha')).value.totalTraces;assert.ok(a>0)
+const a=(await call('overview/stats','alpha')).value.totalTraces;assert.equal(a,0)
 const r=await call('ingest','alpha',{spans:[{type:'error',status:'error',durationMs:1,name:'QA'}],durationMs:1,costUsd:0,inputTokens:0,outputTokens:0,agentName:'QA'})
 assert.ok(r.value.traceId);assert.equal((await call('overview/stats','alpha')).value.totalTraces,a+1)
 assert.equal((await call('overview/stats','beta')).value.totalTraces,a)

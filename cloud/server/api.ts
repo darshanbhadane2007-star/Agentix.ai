@@ -54,7 +54,7 @@ async function handle(req:any,res:any) {
  const rows=await upstream(db+'&select=payload,revision',{headers})
  if(!rows.ok)return reply(503,'Data unavailable')
  const [row]=await rows.json()
- const fresh=()=>JSON.parse(JSON.stringify(sample).replaceAll('org_acme_1',user.id))
+ const fresh=()=>structuredClone(sample)
  const state=row?.payload||fresh()
  let result:any
  if(route==='seed'&&req.method==='POST'){
