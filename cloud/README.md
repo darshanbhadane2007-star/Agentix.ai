@@ -1,0 +1,1 @@
+Cloud build of the Agentix frontend and scoped API. Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and the corresponding frontend VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. Use npm install and npm run build. The API expects the owner-scoped agentix_workspaces table with RLS. Recorded replay checks inspect span statuses, without executing external tools.
